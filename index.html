@@ -181,16 +181,17 @@ const walk=[
  {v:'1-residence',fr:["Entrer dans la résidence","Depuis la rue Abdellah El Haddaoui, entrez dans la résidence Cité des Arts (3ᵉ tranche), puis dirigez-vous vers l'entrée du bâtiment à gauche."],en:["Enter the residence","From Rue Abdellah El Haddaoui, enter the Cité des Arts residence (3rd section), then head to the building entrance on the left."]}
 ];
 const drive=[
- {v:'4-parking',fr:["Entrer au parking","Accédez à l'entrée du parking souterrain de la résidence, descendez la rampe et garez-vous sur la place B35."],en:["Drive into the car park","Go to the residence's underground car park entrance, drive down the ramp and park in space B35."]},
- {v:'5-parking-ascenseur',fr:["Rejoindre l'ascenseur","Depuis votre place, traversez le parking à pied jusqu'à l'ascenseur, comme dans la vidéo."],en:["Walk to the lift","From your space, walk across the car park to the lift, as shown in the video."]}
+ {v:'4-parking',fr:["Entrer au parking","Avec les clés, rejoignez l'entrée du parking souterrain de la résidence, descendez la rampe et garez-vous sur la place B35."],en:["Drive into the car park","With the keys, go to the residence's underground car park entrance, drive down the ramp and park in space B35."]},
+ {v:'5-parking-ascenseur',fr:["Reprendre l'ascenseur","Depuis votre place, traversez le parking à pied jusqu'à l'ascenseur pour remonter au studio, comme dans la vidéo."],en:["Back to the lift","From your space, walk across the car park to the lift to go back up to the studio, as shown in the video."]}
 ];
+const first=car?[{fr:["Se garer devant la résidence","Garez-vous provisoirement en face de la résidence, le temps de monter récupérer les clés du parking."],en:["Park outside the residence","Park temporarily opposite the residence while you go up to collect the car park keys."]}]:[];
 const common=[
  {v:'2-ascenseur',fr:["Monter au 5ᵉ étage","Prenez l'ascenseur jusqu'au 5ᵉ étage et suivez le couloir jusqu'à l'appartement B35."],en:["Up to the 5th floor","Take the lift to the 5th floor and follow the corridor to apartment B35."]},
  {v:'3-keypass',fr:["Ouvrir avec le Key Pass","Touchez le clavier pour l'allumer, tapez votre code reçu par message, puis validez. La lumière passe au vert : la porte s'ouvre."],en:["Open with the Key Pass","Touch the keypad to wake it, enter the code you received by message, then confirm. The light turns green: the door opens."]},
- ...(car?[{fr:["Prendre les clés du parking","Dans le placard, ouvrez la boîte à clés avec le code ci-dessous."],en:["Get the car park keys","In the closet, open the key box with the code below."]}]:[])
+ ...(car?[{fr:["Prendre les clés du parking","Dans le placard, ouvrez la boîte à clés avec le code ci-dessous, puis redescendez chercher votre voiture."],en:["Get the car park keys","In the closet, open the key box with the code below, then go back down to your car."]}]:[])
 ];
 document.getElementById('keybox').hidden=!car;
-const steps=(car?drive:walk).concat(common);
+const steps=first.concat(walk,common,car?drive:[]);
 const card=(s,i)=>`<div class="step"><span class="n">${i+1}</span><h3><span lang-fr>${s.fr[0]}</span><span lang-en>${s.en[0]}</span></h3><p lang-fr>${s.fr[1]}</p><p lang-en>${s.en[1]}</p>${s.v?`<video src="media/${s.v}.mp4" poster="media/${s.v}.jpg" controls playsinline preload="none"></video>`:''}</div>`;
 document.getElementById('steps').innerHTML=steps.map(card).join('');
 document.getElementById('nfr').textContent=document.getElementById('nen').textContent=steps.length;
