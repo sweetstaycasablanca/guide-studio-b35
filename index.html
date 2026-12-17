@@ -55,7 +55,7 @@ header.band{background:var(--teal);color:#fff;padding-top:24px}
 .step .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:600}
 .step video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000}
 .step p{color:var(--mute);margin:0}
-.box{margin-top:26px;padding:20px;border:1px solid var(--line);border-radius:14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.box[hidden]{display:none}.box{margin-top:26px;padding:20px;border:1px solid var(--line);border-radius:14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .big{font:700 44px/1 "Crimson Pro",serif;color:var(--gold);letter-spacing:.06em}
 
 .sand{background:var(--sand)}
@@ -84,7 +84,6 @@ footer.band{background:var(--teal);color:#fff}
     <a href="#acces"><span lang-fr>Accès</span><span lang-en>Access</span></a>
     <a href="#wifi">Wi-Fi</a>
     <a href="#clim"><span lang-fr>Climatisation</span><span lang-en>Air con</span></a>
-    <a href="#parking" id="navpark" hidden>Parking</a>
     <a href="#regles"><span lang-fr>Règlement</span><span lang-en>House rules</span></a>
     <a href="#depart"><span lang-fr>Départ</span><span lang-en>Check-out</span></a>
     <a href="#contact">Contact</a>
@@ -121,12 +120,12 @@ footer.band{background:var(--teal);color:#fff}
 
 <section class="band" id="acces">
   <div class="in">
-    <h2><span lang-fr>Accéder au studio en 4 étapes</span><span lang-en>Getting in, in 4 steps</span></h2>
+    <h2><span lang-fr>Accéder au studio en <span id="nfr">4</span> étapes</span><span lang-en>Getting in, in <span id="nen">4</span> steps</span></h2>
     <div class="steps" id="steps"></div>
-    <div class="box">
+    <div class="box" id="keybox" hidden>
       <div class="big">8889</div>
-      <p style="margin:0;flex:1 1 260px" lang-fr><b>Boîte à clés, dans le placard.</b> Une fois entré avec le Key Pass, ouvrez la boîte avec ce code et prenez les clés pour la suite de votre séjour. Merci de les y remettre en partant.</p>
-      <p style="margin:0;flex:1 1 260px" lang-en><b>Key box, inside the closet.</b> Once inside with your Key Pass, open the box with this code and take the keys for the rest of your stay. Please put them back when you leave.</p>
+      <p style="margin:0;flex:1 1 260px" lang-fr><b>Boîte à clés, dans le placard.</b> Une fois entré avec le Key Pass, ouvrez la boîte avec ce code et prenez les clés du parking pour la suite de votre séjour. Merci de les y remettre en partant.</p>
+      <p style="margin:0;flex:1 1 260px" lang-en><b>Key box, inside the closet.</b> Once inside with your Key Pass, open the box with this code and take the car park keys for the rest of your stay. Please put them back when you leave.</p>
     </div>
   </div>
 </section>
@@ -145,13 +144,6 @@ footer.band{background:var(--teal);color:#fff}
       <p style="margin-top:10px" lang-fr>Le boîtier est au mur : appuyez sur le bouton central pour l'allumer, puis réglez la température.</p>
       <p style="margin-top:10px" lang-en>The control panel is on the wall: press the centre button to switch it on, then set the temperature.</p>
     </div>
-  </div>
-</section>
-
-<section class="band" id="parking" hidden>
-  <div class="in">
-    <h2><span lang-fr>Vous venez en voiture ?</span><span lang-en>Coming by car?</span></h2>
-    <div class="steps" id="park"></div>
   </div>
 </section>
 
@@ -184,16 +176,24 @@ footer.band{background:var(--teal);color:#fff}
 
 <script>
 {
-const steps=[
- {v:'1-residence',fr:["Entrer dans la résidence","Depuis la rue Abdellah El Haddaoui, entrez dans la résidence Cité des Arts (3ᵉ tranche), puis dirigez-vous vers l'entrée du bâtiment à gauche."],en:["Enter the residence","From Rue Abdellah El Haddaoui, enter the Cité des Arts residence (3rd section), then head to the building entrance on the left."]},
- {v:'2-ascenseur',fr:["Monter au 5ᵉ étage","Prenez l'ascenseur jusqu'au 5ᵉ étage et suivez le couloir jusqu'à l'appartement B35."],en:["Up to the 5th floor","Take the lift to the 5th floor and follow the corridor to apartment B35."]},
- {v:'3-keypass',fr:["Ouvrir avec le Key Pass","Touchez le clavier pour l'allumer, tapez votre code reçu par message, puis validez. La lumière passe au vert : la porte s'ouvre."],en:["Open with the Key Pass","Touch the keypad to wake it, enter the code you received by message, then confirm. The light turns green: the door opens."]}
+const car=document.body.dataset.mode==='car';
+const walk=[
+ {v:'1-residence',fr:["Entrer dans la résidence","Depuis la rue Abdellah El Haddaoui, entrez dans la résidence Cité des Arts (3ᵉ tranche), puis dirigez-vous vers l'entrée du bâtiment à gauche."],en:["Enter the residence","From Rue Abdellah El Haddaoui, enter the Cité des Arts residence (3rd section), then head to the building entrance on the left."]}
 ];
-// Ajouter ici les vidéos parking quand elles sont prêtes, ex. {v:'parking-1',fr:[...],en:[...]}
-const parking=[];
+const drive=[
+ {v:'4-parking',fr:["Entrer au parking","Accédez à l'entrée du parking souterrain de la résidence, descendez la rampe et garez-vous sur la place B35."],en:["Drive into the car park","Go to the residence's underground car park entrance, drive down the ramp and park in space B35."]},
+ {v:'5-parking-ascenseur',fr:["Rejoindre l'ascenseur","Depuis votre place, traversez le parking à pied jusqu'à l'ascenseur, comme dans la vidéo."],en:["Walk to the lift","From your space, walk across the car park to the lift, as shown in the video."]}
+];
+const common=[
+ {v:'2-ascenseur',fr:["Monter au 5ᵉ étage","Prenez l'ascenseur jusqu'au 5ᵉ étage et suivez le couloir jusqu'à l'appartement B35."],en:["Up to the 5th floor","Take the lift to the 5th floor and follow the corridor to apartment B35."]},
+ {v:'3-keypass',fr:["Ouvrir avec le Key Pass","Touchez le clavier pour l'allumer, tapez votre code reçu par message, puis validez. La lumière passe au vert : la porte s'ouvre."],en:["Open with the Key Pass","Touch the keypad to wake it, enter the code you received by message, then confirm. The light turns green: the door opens."]},
+ ...(car?[{fr:["Prendre les clés du parking","Dans le placard, ouvrez la boîte à clés avec le code ci-dessous."],en:["Get the car park keys","In the closet, open the key box with the code below."]}]:[])
+];
+document.getElementById('keybox').hidden=!car;
+const steps=(car?drive:walk).concat(common);
 const card=(s,i)=>`<div class="step"><span class="n">${i+1}</span><h3><span lang-fr>${s.fr[0]}</span><span lang-en>${s.en[0]}</span></h3><p lang-fr>${s.fr[1]}</p><p lang-en>${s.en[1]}</p>${s.v?`<video src="media/${s.v}.mp4" poster="media/${s.v}.jpg" controls playsinline preload="none"></video>`:''}</div>`;
-document.getElementById('steps').innerHTML=steps.map(card).join('')+card({fr:["Prendre les clés","Dans le placard, ouvrez la boîte à clés avec le code ci-dessous."],en:["Get the keys","In the closet, open the key box with the code below."]},3);
-if(parking.length){document.getElementById('park').innerHTML=parking.map(card).join('');document.getElementById('parking').hidden=false;document.getElementById('navpark').hidden=false}
+document.getElementById('steps').innerHTML=steps.map(card).join('');
+document.getElementById('nfr').textContent=document.getElementById('nen').textContent=steps.length;
 
 const ok='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
 const li=a=>a.map(([f,e])=>`<li>${ok}<span><span lang-fr>${f}</span><span lang-en>${e}</span></span></li>`).join('');
@@ -207,7 +207,7 @@ document.getElementById('leave').innerHTML=li([
  ["Fermer toutes les fenêtres","Close all windows"],
  ["Éteindre les lumières et la climatisation","Turn off the lights and the air conditioning"],
  ["Sortir les poubelles","Take out the rubbish"],
- ["Remettre les clés dans la boîte à clés","Put the keys back in the key box"],
+ ...(car?[["Remettre les clés du parking dans la boîte à clés","Put the car park keys back in the key box"]]:[]),
  ["Prévenir l'hôte de votre départ","Let your host know you have left"]]);
 
 const L=document.getElementById('lang');
